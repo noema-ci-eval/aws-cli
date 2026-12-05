@@ -111,7 +111,14 @@ class CLISessionDatabaseConnection:
 
     def _ensure_host_id(self):
         cur = self.execute(self._CHECK_HOST_ID)
-        host_id_ct = cur.fetchone()[0]
+        row = cur.fetchone()
+        # If execute() returned an empty Cursor (e.g., due to an OperationalError
+        # simulating a timeout/lock contention), fetchone() may be None.
+        if not row:
+            host_id_ct = 0
+        else:
+            host_id_ct = row[0]
+
         if host_id_ct == 0:
             self.execute(
                 self._INSERT_HOST_ID,
